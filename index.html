@@ -7,312 +7,213 @@
 <link rel="icon" href="data:," />
 <title>Video Sync Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.2/build/mp4-muxer.js"></script>
 <style>
-  :root{
-    --bg:#f3f4f6; --panel:#ffffff; --panel2:#eef0f3; --line:#dde1e7; --text:#14181f; --muted:#66707e;
-    --accent:#ff5c1a; --accent2:#ff8a3d; --ok:#0f9d63; --warn:#d97706; --bad:#dc2626;
-    --monitor:#0b0e13; --chip:#e8ebef; --shadow:0 10px 30px rgba(16,24,40,.08);
-    --radius:16px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#0e1116; --panel:#171b22; --panel2:#1e242e; --line:#2a313d; --text:#eef1f5; --muted:#98a2b3; --chip:#232a35; --shadow:0 10px 30px rgba(0,0,0,.35); }
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{font-family:Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
-  button,[role="button"],select,input:not([type=checkbox]){min-height:36px}
-  button{font-family:inherit;cursor:pointer}
-  .topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--panel) 92%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:18px}
-  .brand-mark{width:36px;height:36px;border-radius:10px;background:var(--text);color:var(--bg);display:grid;place-items:center;flex:0 0 auto}
-  .brand small{display:block;font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
-  .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:7px}
-  .btn:hover{border-color:var(--muted)}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .btn.primary:hover{background:#e94e12}
-  .btn.primary:disabled{opacity:.45;cursor:not-allowed}
-  .btn.ghost{background:transparent}
-  .btn.sm{padding:5px 10px;font-size:12.5px;min-height:32px}
-  select,.sel{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:7px 10px;font-weight:600;font-family:inherit}
-  .layout{max-width:1460px;margin:0 auto;padding:16px;display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
-  @media(max-width:980px){.layout{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-  .card-h{padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
-  .step-num{width:26px;height:26px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:800;flex:0 0 auto}
-  .step-num.done{background:var(--ok);color:#fff}
-  .card-h h2{font-size:15px;margin:0;letter-spacing:-.01em}
-  .card-h p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
-  .card-b{padding:4px 16px 16px}
-  .drop{border:1.6px dashed var(--line);border-radius:12px;padding:16px;text-align:center;background:var(--panel2);transition:.15s}
-  .drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%, var(--panel2))}
-  .drop strong{display:block;font-size:14px}
-  .drop span{font-size:12.5px;color:var(--muted)}
-  .filemeta{margin-top:10px;font-size:12.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-  .pill{font-family:"JetBrains Mono",monospace;font-size:11px;background:var(--chip);border-radius:999px;padding:3px 8px;white-space:nowrap}
-  .pill.ok{background:color-mix(in srgb,var(--ok) 16%, var(--chip));color:var(--ok)}
-  .pill.warn{background:color-mix(in srgb,var(--warn) 16%, var(--chip));color:var(--warn)}
-  textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:10px 12px;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.55;resize:vertical}
-  textarea:focus,input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--accent) 55%, transparent);outline-offset:1px}
-  .hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
-  .hint code{background:var(--chip);padding:1px 5px;border-radius:5px;font-family:"JetBrains Mono",monospace;font-size:11px}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;margin-top:10px;max-height:190px;overflow:auto}
-  .thumbs figure{margin:0;position:relative;border-radius:9px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:#000}
-  .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
-  .thumbs figcaption{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.72);color:#fff;font-family:"JetBrains Mono",monospace;font-size:10px;padding:2px 5px;border-radius:5px}
-  /* Monitor */
-  .monitor-card{overflow:hidden}
-  .monitor{background:var(--monitor);display:flex;flex-direction:column}
-  .stage{position:relative;width:100%;display:grid;place-items:center;padding:14px}
-  canvas#previewCanvas{max-width:100%;max-height:56vh;width:auto;height:auto;border-radius:10px;background:#000;box-shadow:0 8px 40px rgba(0,0,0,.5)}
-  .stage.r916 canvas#previewCanvas{max-height:62vh}
-  .transport{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #232833;flex-wrap:wrap}
-  .tbtn{width:42px;height:42px;border-radius:50%;border:1px solid #2c3442;background:#171c25;color:#fff;display:grid;place-items:center;flex:0 0 auto}
-  .tbtn.play{background:var(--accent);border-color:var(--accent);width:48px;height:48px}
-  .timecode{font-family:"JetBrains Mono",monospace;color:#e6eaf0;font-size:13px}
-  .timecode span{color:#8b96a8}
-  input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
-  .now-line{padding:0 14px 12px;color:#c7cedb;font-size:13.5px;line-height:1.5;min-height:42px}
-  .now-line b{color:#fff;font-family:"JetBrains Mono",monospace;font-size:11px;background:#232a36;border-radius:6px;padding:2px 6px;margin-right:7px;vertical-align:2px}
-  /* Waveform + timeline */
-  .wave-wrap{padding:12px 16px 4px}
-  canvas#wave{width:100%;height:64px;display:block;background:var(--panel2);border-radius:10px;border:1px solid var(--line)}
-  .timeline{display:flex;gap:3px;padding:12px 16px 16px;overflow:visible;flex-wrap:wrap}
-  .tblock{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:7px 8px;cursor:pointer;min-width:44px;overflow:hidden;text-align:left;color:var(--text)}
-  .script-meta{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:12.5px;line-height:1.6}
-  .script-meta strong{display:block;font-size:13px}
-  .script-meta .sec{display:inline-block;margin:3px 4px 0 0}
-  .section-head{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 0 8px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-  .section-head::after{content:"";flex:1;height:1px;background:var(--line)}
-  .section-head:first-child{margin-top:2px}
-  .scene-section{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
-  .tblock b{font-family:"JetBrains Mono",monospace;font-size:11px;display:block}
-  .tblock span{font-size:10.5px;color:var(--muted);white-space:nowrap}
-  .tblock.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%, var(--panel2))}
-  .tblock.active{border-color:var(--ok)}
-  /* Settings */
-  .settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:0 16px 16px}
-  .settings label{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
-  .settings select{width:100%}
-  .check{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;font-weight:600;padding:9px 0;cursor:pointer}
-  .check input{width:19px;height:19px;margin-top:1px;accent-color:var(--accent)}
-  /* Scenes */
-  .scene-row{display:grid;grid-template-columns:56px 34px 1fr auto;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--panel)}
-  .scene-row.sel{border-color:var(--accent)}
-  .scene-row img{width:56px;height:42px;object-fit:cover;border-radius:8px;background:#000}
-  .scene-row .noimg{width:56px;height:42px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-size:10px;color:var(--muted);text-align:center;padding:2px}
-  .scene-num{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:15px;text-align:center}
-  .scene-text{font-size:13px;line-height:1.45}
-  .scene-text input{width:100%;border:none;background:transparent;color:var(--text);font:inherit;padding:2px 0}
-  .scene-times{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-  .scene-times label{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-  .scene-times input{width:74px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);padding:5px 7px;font-family:"JetBrains Mono",monospace;font-size:12px}
-  @media(max-width:640px){.scene-row{grid-template-columns:48px 26px 1fr}.scene-times{grid-column:1/-1}}
-  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  @media(max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
-  .stat{background:var(--panel2);border-radius:12px;padding:10px 12px}
-  .stat b{font-size:19px;display:block;letter-spacing:-.02em}
-  .stat span{font-size:11.5px;color:var(--muted);font-weight:600}
-  .status-line{font-size:13px;line-height:1.55;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ok) 10%, var(--panel2));border:1px solid color-mix(in srgb,var(--ok) 30%, var(--line))}
-  .status-line.warn{background:color-mix(in srgb,var(--warn) 10%, var(--panel2));border-color:color-mix(in srgb,var(--warn) 35%, var(--line))}
-  /* Export overlay */
-  .overlay{position:fixed;inset:0;background:rgba(5,8,12,.78);backdrop-filter:blur(4px);z-index:50;display:none;place-items:center;padding:18px}
-  .overlay.show{display:grid}
-  .export-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:22px;box-shadow:var(--shadow)}
-  .export-box h3{margin:0 0 6px;font-size:18px}
-  .export-box p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 14px}
-  .bar{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
-  .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
-  .export-box video{width:100%;border-radius:12px;background:#000;margin-top:12px}
-  .kbd{font-family:"JetBrains Mono",monospace;font-size:11px;background:var(--chip);padding:2px 6px;border-radius:5px}
-  /* Listen & sync panel */
-  .listen-panel{margin:14px 16px 2px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px}
-  .listen-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-  .listen-top h3{margin:0 0 4px;font-size:15px;letter-spacing:-.01em}
-  .listen-top p{margin:0;font-size:13px;line-height:1.55;color:var(--muted);max-width:660px}
-  .listen-top p b{color:var(--text)}
-  .listen-top .btn{margin-left:auto;flex:0 0 auto}
-  .lbar{height:12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);overflow:hidden;margin-top:12px}
-  .lbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
-  .listen-progress-row{display:flex;align-items:center;gap:10px;margin-top:9px;flex-wrap:wrap}
-  .listen-pct{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:20px;letter-spacing:-.02em}
-  .listen-phase{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
-  .listen-elapsed{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted)}
-  .verify-box{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:9px;background:color-mix(in srgb,var(--ok) 12%, var(--panel));border:1px solid color-mix(in srgb,var(--ok) 35%, var(--line));line-height:1.6}
-  .listen-status{font-size:12.5px;color:var(--muted);margin:9px 0 0;line-height:1.5}
-  .listen-summary{font-size:13px;margin:10px 0 0;padding:9px 11px;border-radius:9px;background:color-mix(in srgb,var(--ok) 12%, var(--panel));border:1px solid color-mix(in srgb,var(--ok) 35%, var(--line));line-height:1.55}
-  .build-stamp{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin:0 0 6px!important;max-width:none!important}
-  .verify-words{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
-  .verify-words h4{margin:0 0 4px;font-size:13px;letter-spacing:-.01em}
-  .verify-words p{margin:0 0 9px;font-size:12.5px;line-height:1.55;color:var(--muted);max-width:660px}
-  .burst-badge{display:inline-block;background:color-mix(in srgb,var(--accent) 16%, var(--chip));color:var(--accent);font-weight:800;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 5px;margin-right:5px;vertical-align:1px}
-  .scene-heard{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
-  .heard-badge{display:inline-block;background:color-mix(in srgb,var(--ok) 18%, var(--chip));color:var(--ok);font-weight:800;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 5px;margin-right:5px;vertical-align:1px}
-  .scene-heard.miss{color:var(--warn)}
-  /* Transcript panel (under the preview) */
-  .ts-list{max-height:430px;overflow:auto;display:flex;flex-direction:column;gap:6px}
-  .ts-row{display:grid;grid-template-columns:44px 138px 1fr;gap:10px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;text-align:left;width:100%;color:var(--text);font-family:inherit}
-  .ts-row:hover{border-color:var(--accent)}
-  .ts-row .ts-num{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px}
-  .ts-row .ts-time{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--accent);font-weight:700;line-height:1.5;white-space:nowrap}
-  .ts-row .ts-text{font-size:13px;line-height:1.45}
-  .ts-row .ts-heard{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
-  .ts-raw{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.7;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-  .ts-raw b{color:var(--accent)}
-  @media(max-width:640px){.ts-row{grid-template-columns:38px 1fr}.ts-row .ts-time{grid-column:2}.ts-row .ts-text{grid-column:1/-1}}
-  footer{max-width:1460px;margin:0 auto;padding:4px 16px 28px;color:var(--muted);font-size:12.5px;line-height:1.6}
-  .hidden{display:none!important}
-  /* GitHub Pages panel */
-  .gh-wrap{max-width:1460px;margin:16px auto 0;padding:0 16px}
-  .gh-panel{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-  .gh-panel h2{margin:0 0 4px;font-size:17px;letter-spacing:-.01em;color:#fff}
-  .gh-panel p{margin:0;color:#9fb0c1;font-size:13.5px;line-height:1.6}
-  .gh-panel p b,.gh-panel li b{color:#e6edf3}
-  .gh-panel code{font-family:"JetBrains Mono",monospace;font-size:11.5px;background:#21262d;border:1px solid #30363d;border-radius:6px;padding:1px 6px;color:#ffa657}
-  .gh-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:14px}
-  @media(max-width:860px){.gh-grid{grid-template-columns:1fr}}
-  .gh-panel ol{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.75;color:#c9d4e0}
-  .gh-files{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.8;background:#010409;border:1px solid #30363d;border-radius:10px;padding:12px 14px;color:#c9d4e0;white-space:pre;overflow-x:auto}
-  .gh-files .dim{color:#6e7f92}
-  .gh-btn{border:1px solid #30363d;background:#21262d;color:#e6edf3;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px}
-  .gh-btn:hover{border-color:#8b949e}
-  .gh-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .gh-status{font-size:12.5px;margin-top:10px;padding:9px 11px;border-radius:9px;background:#12261a;border:1px solid #1f5136;color:#7ee2a8;line-height:1.55}
-  .gh-status.warn{background:#2a2110;border-color:#5c4517;color:#f2c14e}
-  /* Open-source model stack (v16) */
-  .gh-models{margin-top:16px;border-top:1px solid #30363d;padding-top:14px}
-  .gh-models h3{margin:0 0 4px;font-size:14.5px;color:#fff}
-  .gh-models p{font-size:13px}
-  .gh-model-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid #21262d;font-size:13px;line-height:1.55;color:#c9d4e0}
-  @media(max-width:640px){.gh-model-row{grid-template-columns:minmax(0,1fr)}.gh-model-row .tag{justify-self:start;white-space:normal}}
-  .gh-model-row:last-child{border-bottom:none}
-  .gh-model-row b{color:#fff}
-  .gh-model-row a{color:#ffa657}
-  .gh-model-row .tag{font-family:"JetBrains Mono",monospace;font-size:10.5px;background:#21262d;border:1px solid #30363d;border-radius:999px;padding:2px 8px;color:#f2c14e;white-space:nowrap;height:fit-content}
-  .model-picker{margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px}
-  .model-picker h4{margin:0 0 4px;font-size:14px;letter-spacing:-.01em}
-  .model-picker p{margin:0 0 10px;font-size:12.5px;line-height:1.55;color:var(--muted)}
-  .model-picker select{width:100%;margin-bottom:10px}
-  .model-info{font-size:13px;line-height:1.6;padding:10px 12px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)}
-  .model-info a{color:var(--accent);font-weight:700}
-  .stack-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-  @media(max-width:640px){.stack-steps{grid-template-columns:1fr}}
-  .stack-step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.5}
-  .stack-step b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+:root{
+  --bg:#f6f6f7; --panel:#ffffff; --panel2:#f1f1f3; --line:#e6e6e9; --text:#0a0a0b; --muted:#71717a;
+  --accent:#ff4d0d; --accent2:#ff7a29; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+  --monitor:#08080a; --chip:#f1f1f3; --radius:20px; --radius-sm:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#09090b; --panel:#131316; --panel2:#1c1c1f; --line:#26262a; --text:#fafafa; --muted:#a1a1aa; --chip:#1f1f23; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),20px)}
+button,select,input:not([type=checkbox]){min-height:38px}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 82%, transparent);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.03em;font-size:17px;line-height:1}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--text);color:var(--bg);display:grid;place-items:center;flex:0 0 auto}
+.brand span{font-weight:500;color:var(--muted);font-size:13px;letter-spacing:-.01em;margin-left:2px}
+@media(max-width:640px){.brand span{display:none}.topbar{padding:10px 14px}}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:640px){.top-actions{margin-left:0;width:100%}.top-actions select{flex:1;min-width:0}.top-actions .btn{flex:1;justify-content:center;padding-left:8px;padding-right:8px}}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 16px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--text);border-color:var(--text);color:var(--bg)}
+.btn.primary:hover{opacity:.88}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.accent:hover{background:#e8430a}
+.btn.primary:disabled,.btn.accent:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.sm{padding:6px 12px;font-size:12.5px;min-height:32px}
+select,.sel{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 12px;font-weight:600;font-family:inherit;font-size:13.5px}
+.layout{max-width:1440px;margin:0 auto;padding:20px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr;padding:14px}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.card-h{padding:18px 18px 6px;display:flex;align-items:flex-start;gap:10px}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 auto;margin-top:1px}
+.step-num.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.card-h h2{font-size:14.5px;margin:0;letter-spacing:-.02em;font-weight:800}
+.card-h p{margin:3px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.card-b{padding:10px 18px 18px}
+.drop{border:1.5px dashed var(--line);border-radius:var(--radius-sm);padding:18px 14px;text-align:center;background:var(--panel2);transition:.15s}
+.drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%, var(--panel2))}
+.drop strong{display:block;font-size:13.5px;letter-spacing:-.01em}
+.drop span{font-size:12px;color:var(--muted)}
+.filemeta{margin-top:10px;font-size:12.5px;display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted)}
+.pill{font-family:"JetBrains Mono",monospace;font-size:11px;background:var(--chip);border-radius:999px;padding:3px 8px;white-space:nowrap;color:var(--muted)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 14%, var(--chip));color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 14%, var(--chip));color:var(--warn)}
+textarea{width:100%;min-height:148px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel);color:var(--text);padding:12px;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.6;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--accent) 50%, transparent);outline-offset:1px}
+.hint{font-size:12px;color:var(--muted);line-height:1.55;margin-top:8px}
+.hint code{background:var(--chip);padding:1px 5px;border-radius:5px;font-family:"JetBrains Mono",monospace;font-size:11px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-top:10px;max-height:168px;overflow:auto}
+.thumbs figure{margin:0;position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:#000}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs figcaption{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.72);color:#fff;font-family:"JetBrains Mono",monospace;font-size:10px;padding:2px 5px;border-radius:5px}
+.monitor-card{border-radius:24px}
+.monitor{background:var(--monitor);display:flex;flex-direction:column;border-radius:24px 24px 0 0}
+.stage{position:relative;width:100%;display:grid;place-items:center;padding:16px 16px 6px}
+canvas#previewCanvas{max-width:100%;max-height:56vh;width:auto;height:auto;border-radius:14px;background:#000}
+.stage.r916 canvas#previewCanvas{max-height:62vh}
+.transport{display:flex;align-items:center;gap:8px;padding:10px 16px 14px;flex-wrap:wrap}
+.tbtn{width:38px;height:38px;border-radius:50%;border:1px solid #26262a;background:#17171a;color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.tbtn.play{background:#fff;border-color:#fff;color:#000;width:44px;height:44px}
+.timecode{font-family:"JetBrains Mono",monospace;color:#e4e4e7;font-size:12.5px}
+.timecode span{color:#71717a}
+input[type=range]{flex:1;min-width:100px;accent-color:#fff}
+.now-line{padding:2px 18px 14px;color:#a1a1aa;font-size:13px;line-height:1.5;min-height:36px}
+.now-line b{color:#fff;font-family:"JetBrains Mono",monospace;font-size:10.5px;background:#27272a;border-radius:6px;padding:2px 6px;margin-right:7px;vertical-align:2px;letter-spacing:.04em}
+.wave-wrap{padding:10px 0 0}
+canvas#wave{width:100%;height:56px;display:block;background:var(--panel2);border-radius:10px;border:1px solid var(--line)}
+.timeline{display:flex;gap:4px;padding:14px 18px 4px;overflow:visible;flex-wrap:wrap}
+.tblock{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 8px;cursor:pointer;min-width:44px;overflow:hidden;text-align:left;color:var(--text)}
+.script-meta{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:12.5px;line-height:1.6}
+.script-meta strong{display:block;font-size:13px}
+.script-meta .sec{display:inline-block;margin:3px 4px 0 0}
+.section-head{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:12px 0 6px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.section-head::after{content:"";flex:1;height:1px;background:var(--line)}
+.scene-section{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.tblock b{font-family:"JetBrains Mono",monospace;font-size:11px;display:block}
+.tblock span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.tblock.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%, var(--panel2))}
+.tblock.active{border-color:var(--ok)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:14px 18px 4px}
+.settings label{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+.settings select{width:100%;border-radius:10px}
+.check{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;padding:6px 0;cursor:pointer;margin-right:16px}
+.check input{width:17px;height:17px;accent-color:var(--accent)}
+.scene-row{display:grid;grid-template-columns:56px 30px 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:14px;margin-bottom:6px;background:var(--panel)}
+.scene-row.sel{border-color:var(--accent)}
+.scene-row img{width:56px;height:42px;object-fit:cover;border-radius:9px;background:#000}
+.scene-row .noimg{width:56px;height:42px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;font-size:10px;color:var(--muted);text-align:center;padding:2px}
+.scene-num{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14px;text-align:center}
+.scene-text{font-size:13px;line-height:1.45}
+.scene-text input{width:100%;border:none;background:transparent;color:var(--text);font:inherit;padding:2px 0}
+.scene-times{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.scene-times label{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.scene-times input{width:74px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);padding:5px 7px;font-family:"JetBrains Mono",monospace;font-size:12px}
+@media(max-width:640px){.scene-row{grid-template-columns:48px 24px 1fr}.scene-times{grid-column:1/-1}}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.stat b{font-size:18px;display:block;letter-spacing:-.03em}
+.stat span{font-size:11px;color:var(--muted);font-weight:600}
+.status-line{font-size:12.5px;line-height:1.55;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 8%, var(--panel2));border:1px solid color-mix(in srgb,var(--ok) 22%, var(--line))}
+.status-line.warn{background:var(--panel2);border-color:var(--line);color:var(--muted)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:50;display:none;place-items:center;padding:18px}
+.overlay.show{display:grid}
+.export-box{background:var(--panel);border:1px solid var(--line);border-radius:22px;max-width:500px;width:100%;padding:24px}
+.export-box h3{margin:0 0 6px;font-size:18px;letter-spacing:-.02em}
+.export-box p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 14px}
+.bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;width:0%;background:var(--accent);transition:width .2s}
+.export-box video{width:100%;border-radius:12px;background:#000;margin-top:12px}
+.kbd{font-family:"JetBrains Mono",monospace;font-size:11px;background:var(--chip);padding:2px 6px;border-radius:5px}
+.sync-panel{margin:0;padding:18px;border-top:1px solid var(--line)}
+.sync-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sync-head h3{margin:0;font-size:15px;letter-spacing:-.02em;font-weight:800}
+.sync-head p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.sync-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.lbar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:14px}
+.lbar i{display:block;height:100%;width:0%;background:var(--accent);transition:width .2s}
+.listen-progress-row{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.listen-pct{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:18px;letter-spacing:-.02em}
+.listen-phase{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.listen-elapsed{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted)}
+.verify-box{font-size:13px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 9%, var(--panel2));border:1px solid color-mix(in srgb,var(--ok) 24%, var(--line));line-height:1.6}
+.listen-status{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.55}
+.listen-summary{font-size:13px;margin:10px 0 0;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--ok) 9%, var(--panel2));border:1px solid color-mix(in srgb,var(--ok) 24%, var(--line));line-height:1.55}
+.build-stamp{display:none!important}
+.burst-badge{display:inline-block;background:color-mix(in srgb,var(--accent) 14%, var(--chip));color:var(--accent);font-weight:800;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 5px;margin-right:5px;vertical-align:1px}
+.scene-heard{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.heard-badge{display:inline-block;background:color-mix(in srgb,var(--ok) 16%, var(--chip));color:var(--ok);font-weight:800;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:1px 5px;margin-right:5px;vertical-align:1px}
+.scene-heard.miss{color:var(--warn)}
+.model-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:640px){.model-grid{grid-template-columns:1fr}}
+.model-grid label{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+.model-grid select{width:100%;border-radius:10px}
+.model-info{font-size:12.5px;line-height:1.6;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);margin-top:10px;color:var(--muted)}
+.model-info a{color:var(--accent);font-weight:700}
+details.advanced{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:4px 14px 12px;background:var(--panel)}
+details.advanced summary{cursor:pointer;font-weight:700;font-size:13px;padding:10px 0;list-style:none}
+details.advanced summary::-webkit-details-marker{display:none}
+details.advanced summary::after{content:" +";color:var(--muted)}
+details.advanced[open ] summary::after{content:" −"}
+details.advanced p{font-size:12.5px;color:var(--muted);line-height:1.6;margin:6px 0}
+.ts-list{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.ts-row{display:grid;grid-template-columns:40px 132px 1fr;gap:10px;align-items:start;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;text-align:left;width:100%;color:var(--text);font-family:inherit}
+.ts-row:hover{border-color:var(--muted)}
+.ts-row .ts-num{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px}
+.ts-row .ts-time{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--accent);font-weight:700;line-height:1.5;white-space:nowrap}
+.ts-row .ts-text{font-size:13px;line-height:1.45}
+.ts-row .ts-heard{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.ts-raw{font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.7;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.ts-raw b{color:var(--accent)}
+@media(max-width:640px){.ts-row{grid-template-columns:36px 1fr}.ts-row .ts-time{grid-column:2}.ts-row .ts-text{grid-column:1/-1}}
+footer{max-width:1440px;margin:0 auto;padding:6px 20px 24px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-mark" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="5" width="13" height="14" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M15.5 10.2 21.5 7v10l-6-3.2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 9.5v5M9.5 8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </div>
-    <div>Video Sync Editor<small>Images · Voiceover · Script — in sync</small></div>
+    <div class="brand-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M8.5 7v10M13 4v16M17.5 7v10M21 10v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+    <div>Sync Editor <span>Voice · Images · Script</span></div>
   </div>
   <div class="top-actions">
     <label class="hidden" for="formatTop">Format</label>
     <select id="formatTop" aria-label="Video format">
-      <option value="16:9">16:9 — Landscape</option>
-      <option value="9:16">9:16 — Vertical</option>
-      <option value="1:1">1:1 — Square</option>
+      <option value="16:9">16:9 Landscape</option>
+      <option value="9:16">9:16 Vertical</option>
+      <option value="1:1">1:1 Square</option>
     </select>
-    <button class="btn" id="btnEvenTop" type="button">Even split</button>
-    <button class="btn primary" id="btnBurstTop" type="button">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M8.5 7v10M13 4v16M17.5 7v10M21 10v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      Listen &amp; sync — Open models
-    </button>
-    <button class="btn primary" id="btnExportTop" type="button" disabled>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Export video
-    </button>
+    <button class="btn ghost" id="btnEvenTop" type="button">Even split</button>
+    <button class="btn accent" id="btnBurstTop" type="button">Listen &amp; sync</button>
+    <button class="btn primary" id="btnExportTop" type="button" disabled>Export</button>
   </div>
 </header>
 
-<div class="gh-wrap">
-  <section class="gh-panel" aria-labelledby="h-github">
-    <div class="row" style="justify-content:space-between">
-      <div>
-        <h2 id="h-github">Run it on GitHub — your repo: “Auto editor Sync”</h2>
-        <p>This build (v16) is packaged for <b>GitHub Pages</b>: no server, no build step, no Muse link needed. Everything the editor needs is already in the repo files below — the listening engine loads from the repo&rsquo;s own <code>assets/moonshine/</code> folder using relative paths, so it works from a GitHub sub-address like <code>mosesekongs-ux.github.io/Auto-editor-Sync/</code> exactly as it works here. And because it lives on GitHub, v16 opens the door to the best <b>free open-source speech models on GitHub</b> — six of them, selectable in the sync panel below, all running locally in the browser. No API key, no cost, nothing uploaded.</p>
-      </div>
-      <span class="pill" id="ghEnginePill" style="background:#21262d;color:#f2c14e;border:1px solid #30363d">Checking repo files…</span>
-    </div>
-    <div class="gh-grid">
-      <div>
-        <p><b>Publish it in 4 steps</b></p>
-        <ol>
-          <li>Open your repo <b>Auto editor Sync</b> on GitHub → <b>Add file → Upload files</b>.</li>
-          <li>Upload <b><code>index.html</code></b> and the whole <b><code>assets</code></b> folder (keep <code>assets/moonshine/</code> inside it — that folder <i>is</i> the listening engine), plus the <code>README.md</code> and <code>.nojekyll</code> files from the buttons on the right.</li>
-          <li>Go to <b>Settings → Pages</b> → Source: <b>Deploy from a branch</b> → Branch: <b>main</b>, folder <b>/ (root)</b> → Save.</li>
-          <li>Wait about a minute, then open the Pages link GitHub shows you — it will look like <code>https://mosesekongs-ux.github.io/Auto-editor-Sync/</code>. That link is yours, works on any PC, and never goes stale like a saved .html file.</li>
-        </ol>
-        <p style="margin-top:10px">Updating later is the same upload again: replace <code>index.html</code> (and <code>assets</code> if it changed) and GitHub Pages republishes in about a minute. Whichever speech model you pick still gets in the two ways in Model setup below — one-time download, or import from your own files — on GitHub Pages exactly as here.</p>
-        <div class="gh-status warn" id="ghStatus">Checking that this page can reach its bundled engine files…</div>
-      </div>
-      <div>
-        <p><b>Files that go in the repo</b></p>
-        <div class="gh-files" aria-label="Repository file structure">Auto-editor-Sync/
-├─ index.html <span class="dim">← this editor (v16)</span>
-├─ README.md <span class="dim">← download below</span>
-├─ .nojekyll <span class="dim">← download below — stops GitHub</span>
-<span class="dim">│    re-processing the site files</span>
-└─ assets/
-   └─ moonshine/
-      ├─ transformers.min.js
-      ├─ ort-wasm-simd-threaded.jsep.mjs
-      └─ ort-wasm-simd-threaded.jsep.wasm</div>
-        <div class="row" style="margin-top:12px">
-          <button class="gh-btn primary" id="btnGhReadme" type="button">Download README.md</button>
-          <button class="gh-btn" id="btnGhNojekyll" type="button">Download .nojekyll</button>
-          <button class="gh-btn" id="btnGhGuide" type="button">Download GitHub setup guide (.txt)</button>
-        </div>
-        <p style="margin-top:10px">Total repo size is about 24&nbsp;MB — well inside GitHub&rsquo;s limits (100&nbsp;MB per file; the biggest file here is the 22&nbsp;MB ONNX runtime). No GitHub Actions, no workflow file, no build command: Pages serves these files as they are. The speech <b>models</b> are not in the repo — each one downloads once inside the editor (or is imported from your own files), then works offline.</p>
-      </div>
-    </div>
-    <div class="gh-models">
-      <h3>The open-source model stack — all free, all from GitHub</h3>
-      <p>Your dream job is not really transcription — you already <b>have</b> the script. So v16 runs a three-stage stack: <b>1) Listen</b> with the open-source model you pick, <b>2) Forced-align</b> your numbered script to the heard words (the method made famous by <b>sherpa-onnx</b> on GitHub: the script is the truth, the model only finds <i>when</i> each word was spoken), <b>3) Cut</b> strictly on those seconds and export. Pick the listener in the sync panel:</p>
-      <div class="gh-model-row"><span><b>Moonshine Tiny</b> — Useful Sensors · fastest on a laptop CPU like your Dell, ~32&nbsp;MB, words timed against the speech in each chunk. <a href="https://github.com/usefulsensors/moonshine" target="_blank" rel="noopener">github.com/usefulsensors/moonshine</a></span><span class="tag">MIT · DEFAULT</span></div>
-      <div class="gh-model-row"><span><b>Moonshine Base</b> — Useful Sensors · same speed-first design, bigger brain, hears hard words better. Slower and a larger download than Tiny. <a href="https://github.com/usefulsensors/moonshine" target="_blank" rel="noopener">github.com/usefulsensors/moonshine</a></span><span class="tag">MIT · MORE ACCURATE</span></div>
-      <div class="gh-model-row"><span><b>Whisper Base .en</b> — OpenAI · the original, returns <b>true word timestamps</b> from the model itself. <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">github.com/openai/whisper</a></span><span class="tag">MIT · TRUE TIMESTAMPS</span></div>
-      <div class="gh-model-row"><span><b>Whisper Tiny .en</b> — OpenAI · the smallest Whisper: less accurate on hard words, but the lightest way to get <b>true word timestamps</b>. <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">github.com/openai/whisper</a></span><span class="tag">MIT · TRUE TIMESTAMPS</span></div>
-      <div class="gh-model-row"><span><b>Distil-Whisper Small .en</b> — Hugging Face · Whisper distilled to run ~6× faster with almost the same accuracy, also returns <b>true word timestamps</b>. <a href="https://github.com/huggingface/distil-whisper" target="_blank" rel="noopener">github.com/huggingface/distil-whisper</a></span><span class="tag">MIT · TRUE TIMESTAMPS</span></div>
-      <div class="gh-model-row"><span><b>Parakeet TDT 0.6B v3</b> — NVIDIA NeMo · the accuracy leader on the Open ASR Leaderboard, ~30× real time on a GPU — but ~1.2&nbsp;GB and WebGPU-only, so it is here as an experiment for a machine with a graphics card, not for the Dell. <a href="https://github.com/NVIDIA/NeMo" target="_blank" rel="noopener">github.com/NVIDIA/NeMo</a></span><span class="tag">APACHE-2.0 · EXPERIMENTAL</span></div>
-      <div class="gh-model-row"><span><b>sherpa-onnx forced alignment</b> — k2-fsa · the alignment method itself: given audio <i>and</i> its transcript, compute every word&rsquo;s start and end. That is exactly stage 2 of this editor — your script is never guessed, only timed. <a href="https://github.com/k2-fsa/sherpa-onnx" target="_blank" rel="noopener">github.com/k2-fsa/sherpa-onnx</a></span><span class="tag">APACHE-2.0 · STAGE 2</span></div>
-      <p style="margin-top:10px">Honest note: Moonshine models return text only, so their word times are estimated against the speech inside each chunk. Whisper, Distil-Whisper and Parakeet return real word timestamps. Whichever you pick, stage 2 forced-aligns your numbered script to the heard words in order, and any failure shows the real reason and keeps your previous timing — the instant number sync always remains as the fallback.</p>
-    </div>
-  </section>
-</div>
-
 <div class="layout">
-  <!-- LEFT: INPUTS -->
-  <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-
+  <div class="col">
     <section class="card" aria-labelledby="h-audio">
-      <div class="card-h"><div class="step-num" id="stepAudio">1</div><div><h2 id="h-audio">Upload voiceover</h2><p>One audio file — MP3, WAV, M4A or OGG. It is never re-generated.</p></div></div>
+      <div class="card-h"><div class="step-num" id="stepAudio">1</div><div><h2 id="h-audio">Voiceover</h2><p>MP3, WAV, M4A or OGG</p></div></div>
       <div class="card-b">
         <div class="drop" id="dropAudio">
-          <strong>Drop voiceover here</strong>
+          <strong>Drop audio here</strong>
           <span>or</span><br>
-          <button class="btn sm" id="pickAudio" type="button" style="margin-top:8px">Choose audio file</button>
+          <button class="btn sm" id="pickAudio" type="button" style="margin-top:8px">Choose file</button>
           <input type="file" id="fileAudio" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac" class="hidden">
         </div>
         <div class="filemeta"><span id="audioName">No file yet</span><span class="pill" id="audioDur">--:--</span></div>
-        <div class="wave-wrap" style="padding:12px 0 0"><canvas id="wave" width="640" height="128" aria-label="Voiceover waveform with scene cut points"></canvas></div>
-        <p class="hint">The orange ticks on the waveform are your scene cut points. As soon as the voiceover <b>and</b> the numbered script are both in, transcription starts <b>automatically</b>: the open-source model you picked in the sync panel listens to the file, hears the words and times them, then forced alignment matches line 001 to image 001, 002 to 002, in order — see the <b>Transcript</b> panel under the preview. <b>You never have to pause between lines.</b></p>
+        <div class="wave-wrap"><canvas id="wave" width="640" height="128" aria-label="Voiceover waveform"></canvas></div>
       </div>
     </section>
 
     <section class="card" aria-labelledby="h-img">
-      <div class="card-h"><div class="step-num" id="stepImg">2</div><div><h2 id="h-img">Upload images</h2><p>Name them to match the script: <span class="kbd">1.jpg</span> <span class="kbd">2.jpg</span> <span class="kbd">3.png</span> …</p></div></div>
+      <div class="card-h"><div class="step-num" id="stepImg">2</div><div><h2 id="h-img">Images</h2><p>Numbered to match the script — 1.jpg, 2.jpg…</p></div></div>
       <div class="card-b">
         <div class="drop" id="dropImg">
-          <strong>Drop images or a whole folder here</strong>
-          <span>JPG, PNG or WebP — sorted by the number in the file name</span><br>
+          <strong>Drop images or a folder</strong>
+          <span>JPG, PNG or WebP</span><br>
           <div class="row" style="justify-content:center;margin-top:8px">
             <button class="btn sm" id="pickImgs" type="button">Choose images</button>
             <button class="btn sm" id="pickFolder" type="button">Choose folder</button>
@@ -326,199 +227,178 @@
     </section>
 
     <section class="card" aria-labelledby="h-script">
-      <div class="card-h"><div class="step-num" id="stepScript">3</div><div><h2 id="h-script">Upload or paste the sync script</h2><p>One numbered line per image, in voiceover order — exactly as you write it.</p></div></div>
+      <div class="card-h"><div class="step-num" id="stepScript">3</div><div><h2 id="h-script">Script</h2><p>One numbered line per image</p></div></div>
       <div class="card-b">
         <div class="drop" id="dropScript">
-          <strong>Drop script file(s) here</strong>
-          <span>.txt or .md — one file, or several split parts: they are joined in file-name order (part1, part2, part3…) into one script</span><br>
-          <button class="btn sm primary" id="pickScript" type="button" style="margin-top:8px">Upload script file(s)</button>
+          <strong>Drop script file(s)</strong>
+          <span>.txt or .md — split parts join in name order</span><br>
+          <button class="btn sm primary" id="pickScript" type="button" style="margin-top:8px">Upload script</button>
           <input type="file" id="fileScript" accept=".txt,.md,text/plain,text/markdown" multiple class="hidden">
         </div>
         <p class="hint hidden" id="scriptFiles" style="margin-top:8px"></p>
         <div style="height:10px"></div>
-        <textarea id="scriptInput" placeholder="SAMPLE — nothing is loaded yet. This grey text is only an example of the format, not a loaded script. Upload your script above, or paste it here:&#10;&#10;# POV: YOU SKIP CHRISTMAS FOR THE FIRST TIME&#10;&#10;## OPENING — DECEMBER 20&#10;&#10;**001.** It's December twentieth.&#10;&#10;**002.** And your mom just texted.&#10;&#10;**003.** &quot;What time are you getting here?&quot;"></textarea>
-        <div class="row" style="margin-top:9px">
-          <button class="btn sm ghost" id="btnSample" type="button">Fill sample script</button>
+        <textarea id="scriptInput" placeholder="Paste your script here — e.g.&#10;&#10;**001.** It's December twentieth.&#10;**002.** And your mom just texted."></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm ghost" id="btnSample" type="button">Sample</button>
           <span class="pill" id="lineCount" style="margin-left:auto">0 lines</span>
         </div>
         <div id="scriptMeta" class="script-meta hidden"></div>
-        <p class="hint">Your format is fully supported: <code>**001.** text</code> with zero-padded numbers, a <code># Title</code> line, and <code>## SECTION</code> headings. The title and section headings label your scenes — they do <b>not</b> become scenes or need images. Also accepted: <code>1. text</code>, <code>1 - text</code>, <code>[1] text</code>, <code>Scene 1: text</code>, or plain lines. Line 001 shows Image 1, Line 002 shows Image 2, and so on. Split scripts work too: upload part1.txt, part2.txt, part3.txt together and they join in that order.</p>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-h"><div><h2>Project check</h2><p>Everything must line up before export.</p></div></div>
-      <div class="card-b">
+      <div class="card-b" style="padding-top:16px">
         <div class="stat-grid">
-          <div class="stat"><b id="stAudio">—</b><span>Voiceover length</span></div>
+          <div class="stat"><b id="stAudio">—</b><span>Length</span></div>
           <div class="stat"><b id="stImgs">0</b><span>Images</span></div>
-          <div class="stat"><b id="stLines">0</b><span>Script lines</span></div>
-          <div class="stat"><b id="stScenes">0</b><span>Scenes built</span></div>
+          <div class="stat"><b id="stLines">0</b><span>Lines</span></div>
+          <div class="stat"><b id="stScenes">0</b><span>Scenes</span></div>
         </div>
-        <div style="height:10px"></div>
-        <div class="status-line warn" id="statusLine">Add a voiceover, your numbered images, and the script to build the timeline.</div>
+        <div style="height:8px"></div>
+        <div class="status-line warn" id="statusLine">Add voiceover, images and script to start.</div>
       </div>
     </section>
   </div>
 
-  <!-- RIGHT: MONITOR + TIMELINE + SCENES -->
-  <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+  <div class="col">
     <section class="card monitor-card">
       <div class="monitor">
         <div class="stage" id="stage"><canvas id="previewCanvas" width="1280" height="720"></canvas></div>
-        <div class="now-line" id="nowLine"><b>SCENE —</b> Press play once your files are in. The image on screen always matches the line being spoken.</div>
+        <div class="now-line" id="nowLine"><b>SCENE —</b> Press play once your files are in.</div>
         <div class="transport">
-          <button class="tbtn" id="btnBack" type="button" aria-label="Back 5 seconds"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M11 8 7 12l4 4M17 8l-4 4 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button class="tbtn play" id="btnPlay" type="button" aria-label="Play or pause preview"><svg id="icoPlay" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8Z"/></svg><svg id="icoPause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg></button>
-          <button class="tbtn" id="btnFwd" type="button" aria-label="Forward 5 seconds"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="m13 8 4 4-4 4M7 8l4 4-4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="tbtn" id="btnBack" type="button" aria-label="Back 5 seconds"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M11 8 7 12l4 4M17 8l-4 4 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="tbtn play" id="btnPlay" type="button" aria-label="Play or pause"><svg id="icoPlay" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8Z"/></svg><svg id="icoPause" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg></button>
+          <button class="tbtn" id="btnFwd" type="button" aria-label="Forward 5 seconds"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m13 8 4 4-4 4M7 8l4 4-4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <span class="timecode"><span id="tcNow">0:00.0</span> / <span id="tcTotal">0:00.0</span></span>
-          <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek through voiceover">
+          <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
           <audio id="audioEl" preload="auto" class="hidden"></audio>
         </div>
       </div>
-      <div class="listen-panel" id="listenPanel">
-        <div class="listen-top">
+
+      <div class="sync-panel" id="listenPanel">
+        <div class="sync-head">
+          <div><h3>Auto sync</h3><p>Starts automatically when voiceover + script are in. Runs locally.</p></div>
+          <div class="sync-actions">
+            <button class="btn accent" id="btnMoonshine" type="button">Listen &amp; sync</button>
+            <button class="btn hidden" id="btnMoonshineCancel" type="button">Cancel</button>
+            <button class="btn" id="btnBurst" type="button">Number sync</button>
+          </div>
+        </div>
+        <div class="model-grid" id="modelPicker">
           <div>
-            <h3>Transcribe &amp; sync — starts automatically</h3>
-            <p class="build-stamp">BUILD v16 · 12 DEC 2026 · GITHUB OPEN-MODELS EDITION — RUNS FROM YOUR OWN REPO “AUTO EDITOR SYNC” · SIX FREE OPEN-SOURCE LISTENERS FROM GITHUB (MOONSHINE TINY / BASE, WHISPER BASE / TINY, DISTIL-WHISPER, PARAKEET) + SHERPA-ONNX-STYLE FORCED ALIGNMENT · ENGINE: TRANSFORMERS.JS v3 — BUNDLED IN assets/moonshine/ WITH RELATIVE PATHS, SO IT LOADS FROM ANY GITHUB.IO SUB-ADDRESS (NO CDN) · MODEL: DOWNLOAD ONCE <b>OR IMPORT FROM YOUR OWN FILES</b> IN MODEL SETUP · FALLBACK: INSTANT NUMBER SYNC</p>
-            <p>As soon as your voiceover and numbered script are both in, the model you picked below transcribes the file automatically — in your browser, nothing uploaded, no microphone, no playing it aloud. Then the stage that makes this your dream tool runs: <b>forced alignment</b>, the sherpa-onnx method — your script is treated as the truth, and each numbered line is <i>found</i> in the heard words, in order, so line <b>001</b> gets the seconds it is actually spoken and <b>image 001</b> sits on exactly those seconds — 002 starts the instant 001 ends, no gaps, no overlaps. The full <b>timestamped transcript</b> appears under the preview, matched to your script, ready to download. <b>Which listener should you pick?</b> <b>Moonshine Tiny</b> is fastest on your Dell (short ~15-second chunks, effort in proportion to chunk length — no 30-second padding). <b>Whisper</b> and <b>Distil-Whisper</b> are slower but return <b>true word timestamps</b> from the model itself. <b>Parakeet</b> is the accuracy champion but needs a GPU (WebGPU) and a ~1.2&nbsp;GB download — try it only on a machine with a graphics card. The <b>engine is bundled with this app</b> — never fetched from a CDN. The <b>model</b> gets in once, two ways — see <b>Model setup</b> below: download it here, <b>or import the files</b> exactly like you import your voiceover, images and script. After that, later projects start in seconds and work offline. If a model cannot run on this device, you get the exact reason here — including the worker&rsquo;s own error message — your timing is kept, and the instant number sync still places every image.</p>
-            <div class="stack-steps" aria-label="The three-stage sync stack">
-              <div class="stack-step"><b>Stage 1 · Listen</b>The open-source model you pick hears the voiceover and returns the words (Whisper family: with true word timestamps).</div>
-              <div class="stack-step"><b>Stage 2 · Forced-align</b>Your numbered script is the truth (sherpa-onnx method): each line is located in the heard words, in order, and timed.</div>
-              <div class="stack-step"><b>Stage 3 · Cut &amp; export</b>Strict shared cuts — every image ends on the exact frame the next begins. 0 overlaps, 0 gaps. Then Export.</div>
-            </div>
+            <label for="modelSelect">Model</label>
+            <select id="modelSelect" aria-label="Speech model">
+              <option value="onnx-community/moonshine-tiny-ONNX" selected>Moonshine Tiny — fastest · ~32 MB</option>
+              <option value="onnx-community/moonshine-base-ONNX">Moonshine Base — more accurate</option>
+              <option value="Xenova/whisper-base.en">Whisper Base .en — true timestamps</option>
+              <option value="Xenova/distil-whisper-small.en">Distil-Whisper Small .en — true timestamps</option>
+              <option value="Xenova/whisper-tiny.en">Whisper Tiny .en — true timestamps</option>
+              <option value="onnx-community/parakeet-tdt-0.6b-v3-ONNX">Parakeet TDT 0.6B v3 — WebGPU · ~1.2 GB</option>
+            </select>
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-left:auto;flex:0 0 auto">
-            <button class="btn primary" id="btnMoonshine" type="button">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M8.5 7v10M13 4v16M17.5 7v10M21 10v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-              Listen &amp; sync — selected model
-            </button>
-            <button class="btn hidden" id="btnMoonshineCancel" type="button">Cancel listening</button>
-            <button class="btn" id="btnBurst" type="button">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 10v4M8.5 7v10M13 4v16M17.5 7v10M21 10v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-              Instant number sync (fallback)
-            </button>
+          <div>
+            <label for="alignMode">Alignment</label>
+            <select id="alignMode" aria-label="Alignment mode">
+              <option value="forced" selected>Forced — script is the truth</option>
+              <option value="anchored">Anchor by position</option>
+            </select>
           </div>
         </div>
-        <div class="model-picker" id="modelPicker">
-          <h4>Choose your open-source listener — all free, from GitHub</h4>
-          <p>Every model runs <b>locally in your browser</b> through the bundled Transformers.js engine — no API key, no upload, no cost. Switching models restarts the listener with the new model; the newly picked model downloads once (or import its files in Model setup), then works offline. Your current timing is never wiped by a switch.</p>
-          <label class="hidden" for="modelSelect">Speech model</label>
-          <select id="modelSelect" aria-label="Speech model">
-            <option value="onnx-community/moonshine-tiny-ONNX" selected>Moonshine Tiny — fastest on your Dell (recommended) · ~32 MB · MIT</option>
-            <option value="onnx-community/moonshine-base-ONNX">Moonshine Base — hears hard words better, slower · MIT</option>
-            <option value="Xenova/whisper-base.en">Whisper Base .en — true word timestamps · MIT</option>
-            <option value="Xenova/distil-whisper-small.en">Distil-Whisper Small .en — true word timestamps, ~6× faster than Whisper · MIT</option>
-            <option value="Xenova/whisper-tiny.en">Whisper Tiny .en — true word timestamps, smallest Whisper · MIT</option>
-            <option value="onnx-community/parakeet-tdt-0.6b-v3-ONNX">Parakeet TDT 0.6B v3 — best accuracy, WebGPU only, ~1.2 GB (experimental) · Apache-2.0</option>
-          </select>
-          <div class="model-info" id="modelInfo"></div>
-          <div style="height:10px"></div>
-          <label for="alignMode" style="font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px">Stage 2 — Alignment</label>
-          <select id="alignMode" aria-label="Alignment mode" style="width:100%">
-            <option value="forced" selected>Forced alignment — my script is the truth (sherpa-onnx method, recommended)</option>
-            <option value="anchored">Anchor by position — place lines along the heard words in order (use if the reader paraphrased a lot)</option>
-          </select>
-        </div>
-        <p class="listen-status" id="modelStatus">Listening model: Moonshine Tiny. The engine is bundled with this app in its own files — no CDN, no internet needed for the engine. The model gets in once (Model setup below): download it here, or import the model files yourself if the download does not work on this connection. After that, listening starts instantly and runs offline.</p>
-        <div class="verify-words" id="moonshineSetup">
-          <h4>Model setup — two ways to get the selected model in: download it here, or import your own files</h4>
-          <p>The <b>engine</b> (the listening library, Transformers.js v3, plus its ONNX runtime — the same engine that runs every model in the picker) is <b>bundled with this app</b> in the app&rsquo;s own files — it is not fetched from a CDN, so the old stall at 6% while fetching an engine from the internet cannot happen any more. Because the engine lives in the app&rsquo;s files, use your <b>GitHub Pages link</b> (or keep the app&rsquo;s <code>assets</code> folder beside a saved copy): a lone saved .html without those files cannot start the engine, and the panel will say so plainly if that happens. On GitHub this is automatic — uploading the <code>assets</code> folder with <code>index.html</code> is all it takes. Only the <b>model</b> (the part that knows English speech) has to get in once, and there are <b>two ways</b>. Import works for the Moonshine and Whisper families (they share the same file names); Parakeet is download-only.</p>
-          <p><b>Way 1 — Download here.</b> Press the orange button: the selected model downloads once into your browser&rsquo;s cache and stays there, so every later listen starts instantly and works offline.</p>
+        <div class="model-info" id="modelInfo"></div>
+        <p class="listen-status" id="modelStatus"></p>
+
+        <details class="advanced" id="moonshineSetup">
+          <summary>Model setup — download or import</summary>
+          <p>Engine is bundled with the app. The model downloads once and then works offline — or import files you downloaded elsewhere.</p>
           <div class="row">
-            <button class="btn primary" id="btnInstallModel" type="button">Download &amp; install Moonshine Tiny (one time, ~32 MB)</button>
-            <span class="pill" id="installPill">Model: not installed yet</span>
+            <button class="btn accent" id="btnInstallModel" type="button">Download &amp; install Moonshine Tiny</button>
+            <span class="pill" id="installPill">Not installed yet</span>
           </div>
-          <p class="listen-status" id="installStatus">Not installed yet. Press the button once, with an internet connection — the progress shows here in MB as it downloads. After that, Listen &amp; sync needs no internet at all. If the download does not work on this connection, use Way 2 below — import the model from your own files instead.</p>
-          <p><b>Way 2 — Import the model from your own files</b> (the same way you import your voiceover, images and script). If downloading inside the app does not work here — for example this page cannot reach the internet — download the selected model&rsquo;s files separately, on any device or connection that works, copy them to this laptop, and import them here. No internet is needed for the import itself. <b>Download the model folder for the model you picked above (with the <code>onnx</code> folder inside it), unzip it if needed, then press &ldquo;Import model folder&rdquo; below and choose that whole folder</b> — it is stored into this browser&rsquo;s cache, the badge flips to <b>Installed</b>, and the model then works fully offline. <b>Note:</b> each model needs <i>its own</i> files — Moonshine and Whisper files have the same names, which is why the app checks <code>config.json</code> and will tell you plainly if the imported folder belongs to a different kind of model than the one you picked.</p>
-          <p>Where to get the files: open the selected model&rsquo;s page <a id="hfModelLink" href="https://huggingface.co/onnx-community/moonshine-tiny-ONNX/tree/main" target="_blank" rel="noopener">huggingface.co/onnx-community/moonshine-tiny-ONNX</a>, go to <b>Files and versions</b>, and download these files (keep the <b>onnx</b> folder structure — the two big files live inside the <b>onnx</b> folder):</p>
-          <p class="hint" style="margin-top:0"><code>config.json</code> · <code>tokenizer.json</code> · <code>tokenizer_config.json</code> · <code>preprocessor_config.json</code> · <code>onnx/encoder_model_quantized.onnx</code> · <code>onnx/decoder_model_merged_quantized.onnx</code><br>Tip: downloading the whole repository folder gets everything at once. Then import the <b>whole folder</b> below — or pick the files one by one.</p>
+          <p class="listen-status" id="installStatus">Press download once with internet. Progress shows here.</p>
+          <p>Get files from <a id="hfModelLink" href="https://huggingface.co/onnx-community/moonshine-tiny-ONNX/tree/main" target="_blank" rel="noopener">Hugging Face — Moonshine Tiny</a> (Files and versions), keeping the <code>onnx</code> folder: <code>config.json</code>, <code>tokenizer.json</code>, <code>onnx/encoder_model_quantized.onnx</code>, <code>onnx/decoder_model_merged_quantized.onnx</code>.</p>
           <div class="drop" id="dropMoonshineImport" style="margin-top:8px">
-            <strong>Drop model files or the model folder here</strong>
-            <span>.json and .onnx files (plus the onnx folder) — imported straight into the app, nothing is uploaded anywhere</span><br>
+            <strong>Drop model files or folder</strong>
+            <span>.json and .onnx — stored locally, nothing uploaded</span><br>
             <div class="row" style="justify-content:center;margin-top:8px">
-              <button class="btn sm primary" id="pickMoonshineFiles" type="button">Import model files</button>
-              <button class="btn sm" id="pickMoonshineFolder" type="button">Import model folder</button>
+              <button class="btn sm primary" id="pickMoonshineFiles" type="button">Import files</button>
+              <button class="btn sm" id="pickMoonshineFolder" type="button">Import folder</button>
             </div>
             <input type="file" id="fileMoonshineFiles" multiple accept=".json,.onnx,.wasm" class="hidden">
             <input type="file" id="fileMoonshineFolder" multiple webkitdirectory class="hidden">
           </div>
-          <p class="listen-status" id="importStatus">No model files imported yet. Importing is best when the in-app download fails: download the files once, anywhere, then import them here like your other files.</p>
+          <p class="listen-status" id="importStatus">No files imported yet.</p>
           <div id="importChecklist" class="hidden" style="font-size:12.5px;line-height:1.7;margin-top:4px"></div>
-        </div>
+        </details>
+
         <div class="lbar hidden" id="listenBarWrap"><i id="listenBar"></i></div>
         <div class="listen-progress-row hidden" id="listenProgressRow">
           <span class="listen-pct" id="listenPct">0%</span>
           <span class="listen-phase" id="listenPhase">Ready</span>
           <span class="listen-elapsed" id="listenElapsed"></span>
         </div>
-        <p class="listen-status" id="listenStatus">Add your voiceover and your numbered script — transcription and sync then start on their own. The selected model hears the actual words and times them, then forced alignment matches them to your script numbers in order. No pauses needed, no microphone. If it cannot run here, the instant number sync still works and your timing is never lost.</p>
+        <p class="listen-status" id="listenStatus">Add voiceover and script — sync starts on its own.</p>
         <p class="listen-summary hidden" id="listenSummary"></p>
         <div class="verify-box hidden" id="verifyBox"></div>
         <div class="row hidden" id="listenDoneRow" style="margin-top:10px">
-          <button class="btn primary" id="btnPlaySynced" type="button">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8Z"/></svg>
-            Play synced preview from start
-          </button>
-          <button class="btn" id="btnCheckCuts" type="button">Check cuts — no overlaps</button>
+          <button class="btn accent" id="btnPlaySynced" type="button">Play synced preview</button>
+          <button class="btn" id="btnCheckCuts" type="button">Check cuts</button>
         </div>
       </div>
+
       <div class="timeline" id="timeline" aria-label="Scene timeline"></div>
       <div class="settings">
-        <div><label for="setQuality">Export quality</label><select id="setQuality"><option value="720">720p — smaller file</option><option value="1080" selected>1080p — full HD</option></select></div>
-        <div><label for="setFit">Image fit</label><select id="setFit"><option value="blur">Fill + blurred background</option><option value="cover">Crop to fill frame</option><option value="contain">Fit whole image (black bars)</option></select></div>
-        <div><label for="setTrans">Transition</label><select id="setTrans"><option value="fade">Fade (0.35s)</option><option value="cut">Hard cut</option></select></div>
-        <div><label for="setCapSize">Caption size</label><select id="setCapSize"><option value="m">Medium</option><option value="s">Small</option><option value="l">Large</option></select></div>
+        <div><label for="setQuality">Quality</label><select id="setQuality"><option value="720">720p</option><option value="1080" selected>1080p</option></select></div>
+        <div><label for="setFit">Image fit</label><select id="setFit"><option value="blur">Fill + blur</option><option value="cover">Crop to fill</option><option value="contain">Fit whole image</option></select></div>
+        <div><label for="setTrans">Transition</label><select id="setTrans"><option value="fade">Fade</option><option value="cut">Hard cut</option></select></div>
+        <div><label for="setCapSize">Captions</label><select id="setCapSize"><option value="m">Medium</option><option value="s">Small</option><option value="l">Large</option></select></div>
       </div>
-      <div style="padding:0 16px 6px">
-        <label class="check"><input type="checkbox" id="setKen" checked> Slow zoom on each image (Ken Burns) — keeps still images feeling alive</label>
-        <label class="check"><input type="checkbox" id="setCaps" checked> Burn captions into the video from the script lines</label>
+      <div style="padding:6px 18px 2px">
+        <label class="check"><input type="checkbox" id="setKen" checked> Slow zoom</label>
+        <label class="check"><input type="checkbox" id="setCaps" checked> Burn captions</label>
       </div>
-      <div class="row" style="padding:0 16px 16px">
+      <div class="row" style="padding:8px 18px 18px">
         <button class="btn" id="btnEven" type="button">Even split</button>
-        <button class="btn" id="btnAuto" type="button">Sync to pauses (estimate)</button>
+        <button class="btn" id="btnAuto" type="button">Sync to pauses</button>
         <button class="btn primary" id="btnExport" type="button" disabled style="margin-left:auto">Export video</button>
       </div>
     </section>
 
     <section class="card" id="transcriptCard" aria-labelledby="h-transcript">
-      <div class="card-h"><div><h2 id="h-transcript">Transcript — your script with timestamps</h2><p>Every numbered line with the exact seconds it is spoken in the voiceover. Image 001 sits on line 001&rsquo;s seconds, image 002 on line 002&rsquo;s, in order — click any line to hear it in the preview.</p></div></div>
+      <div class="card-h"><div><h2 id="h-transcript">Transcript</h2><p>Your script with exact timestamps — click a line to preview it.</p></div></div>
       <div class="card-b">
-        <p class="listen-status" id="transcriptStatus" style="margin:0 0 10px">No transcript yet. Add your voiceover and numbered script — the selected model transcribes the voice automatically and the timestamped lines appear here.</p>
+        <p class="listen-status" id="transcriptStatus" style="margin:0 0 10px">No transcript yet.</p>
         <div class="row" style="margin-bottom:12px">
-          <button class="btn sm primary" id="btnDlTs" type="button" disabled>Download transcript — with timestamps (.txt)</button>
+          <button class="btn sm primary" id="btnDlTs" type="button" disabled>Download (.txt)</button>
           <button class="btn sm" id="btnDlSrt" type="button" disabled>Download .SRT</button>
-          <button class="btn sm" id="btnDlPlain" type="button" disabled>Download — no timestamps (.txt)</button>
+          <button class="btn sm" id="btnDlPlain" type="button" disabled>Plain text</button>
         </div>
-        <div class="ts-list" id="transcriptList"><p class="hint" style="margin:0">Your timestamped lines will appear here, matched to your script numbers.</p></div>
-        <h4 style="margin:16px 0 6px;font-size:13px">What the model heard — full transcript with timestamps</h4>
-        <div class="ts-raw" id="transcriptRaw">Nothing heard yet — this fills in chunk by chunk as the selected model transcribes your voiceover.</div>
+        <div class="ts-list" id="transcriptList"><p class="hint" style="margin:0">Timestamped lines will appear here.</p></div>
+        <details class="advanced">
+          <summary>Raw transcript — what the model heard</summary>
+          <div class="ts-raw" id="transcriptRaw">Nothing heard yet.</div>
+        </details>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-h"><div><h2>Scenes — fine-tune the sync</h2><p>After transcription, each scene shows the exact second its line begins in the voice and the exact seconds its image stays on screen. Lines placed by the instant number sync say so. Click a scene to preview it, or edit a start time or length by hand; everything after it shifts to match.</p></div></div>
-      <div class="card-b"><div id="sceneList"><p class="hint" style="margin:0">No scenes yet. Scenes appear automatically as soon as the voiceover, images and script are all in.</p></div></div>
+      <div class="card-h"><div><h2>Scenes</h2><p>Fine-tune start times — everything after shifts to match.</p></div></div>
+      <div class="card-b"><div id="sceneList"><p class="hint" style="margin:0">No scenes yet.</p></div></div>
     </section>
   </div>
 </div>
 
-<footer>
-  <p class="build-stamp">BUILD v16 · 12 DEC 2026 · GITHUB OPEN-MODELS EDITION FOR THE REPO “AUTO EDITOR SYNC” · SIX FREE OPEN-SOURCE LISTENERS FROM GITHUB + SHERPA-ONNX-STYLE FORCED ALIGNMENT · ENGINE BUNDLED IN assets/moonshine/, THEN WORKS OFFLINE · MODEL: ONE-TIME DOWNLOAD OR IMPORT FROM YOUR OWN FILES · FALLBACK: SCRIPT-NUMBER SYNC — if your page does not show this stamp, you are looking at an old copy; open your GitHub Pages link instead.</p>
-  Running on GitHub: this v16 build is made for GitHub Pages in your repo “Auto editor Sync” — upload index.html and the assets folder, turn on Settings → Pages (main branch, root folder), and the editor runs from your own github.io link with no server and no build step; the GitHub panel at the top of the page has the file list, the README.md / .nojekyll downloads, the open-source model stack, and a live check that the bundled engine files uploaded correctly. How it works: add the voiceover, the numbered images and the numbered script — transcription starts by itself. The listening engine (Transformers.js v3) is bundled with this app in its own files, so no library is ever fetched from a CDN; the model you pick gets in once from the Model setup section in the sync panel — either downloaded there, or imported from model files you downloaded separately, exactly like importing your other files — after which listening works offline. Pick your listener: Moonshine Tiny (fastest on a laptop CPU, word times estimated against the speech in each ~15-second chunk), Moonshine Base (more accurate, same estimation), Whisper Base .en, Distil-Whisper Small .en or Whisper Tiny .en (true word timestamps from the model itself), or Parakeet TDT 0.6B v3 (best accuracy, WebGPU only, ~1.2 GB — experimental). Stage 2 then forced-aligns your numbered script to the heard words — the sherpa-onnx method: the script is the truth, only its timing is found — and the transcript appears under the preview, matched to your script: line 001&rsquo;s image is placed on the seconds line 001 is spoken, 002 starts the instant 001 ends, and so on — strict shared cuts, no gaps, no overlaps, no pauses needed from you. Download the transcript with timestamps (or as .SRT) from the Transcript panel, check the preview, then Export. If a model cannot run on a device, the reason is shown in the sync panel (including the worker&rsquo;s own error message), the progress bar freezes where it reached instead of wiping to 0%, your previous timing is kept, and the instant number sync still places every image by script order in seconds.
-</footer>
+<footer><span>Runs locally in your browser — files never leave your device.</span><span>Whisper · Moonshine · Distil-Whisper · Parakeet</span></footer>
 
-<!-- EXPORT OVERLAY -->
 <div class="overlay" id="exportOverlay" role="dialog" aria-modal="true" aria-labelledby="expTitle">
   <div class="export-box">
-    <h3 id="expTitle">Rendering your video — fast mode…</h3>
-    <p id="expMsg">Fast render: frames are encoded offline, as fast as your device can make them — not played through in real time. Keep this tab open while it renders.</p>
+    <h3 id="expTitle">Rendering…</h3>
+    <p id="expMsg">Keep this tab open while it renders.</p>
     <div class="bar"><i id="expBar"></i></div>
     <p style="margin-top:10px"><span class="pill" id="expPct">0%</span> <span class="pill" id="expTime">0:00 / 0:00</span> <span class="pill" id="expSpeed">Starting…</span></p>
     <video id="expVideo" controls class="hidden"></video>
     <div class="row" style="margin-top:14px">
-      <a class="btn primary hidden" id="expDownload" download="synced-video.webm">Download video</a>
-      <button class="btn" id="expCancel" type="button">Cancel render</button>
+      <a class="btn accent hidden" id="expDownload" download="synced-video.webm">Download video</a>
+      <button class="btn" id="expCancel" type="button">Cancel</button>
       <button class="btn hidden" id="expClose" type="button">Done</button>
     </div>
   </div>
